@@ -2,6 +2,7 @@
 import { NextResponse, connection } from "next/server";
 import { timingSafeEqual } from "node:crypto";
 import { createAdminClient } from "@/lib/supabase/admin";
+export const maxDuration = 60;
 
 type BinanceTicker = {
   symbol: string;
