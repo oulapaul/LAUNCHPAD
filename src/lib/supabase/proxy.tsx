@@ -5,16 +5,17 @@ import { NextResponse, type NextRequest } from "next/server";
 export async function updateSession(request: NextRequest) {
     const pathname = request.nextUrl.pathname;
 
-    // API endpoints that authenticate themselves.
+    // Worker endpoints authenticate requests using BOT_WORKER_SECRET.
+    // They do not require a browser Supabase session.
     const workerApiPaths = [
+        "/api/market-data/live",
         "/api/market-data/simulate",
         "/api/bots/dry-run",
+        "/api/automation/run",
+        "/api/automation-events",
     ];
 
-    if (
-        pathname === "/api/market-data/live" ||
-        workerApiPaths.includes(pathname)
-    ) {
+    if (workerApiPaths.includes(pathname)) {
         return NextResponse.next();
     }
 
@@ -82,8 +83,6 @@ export async function updateSession(request: NextRequest) {
     const isAuthenticated =
         !error && !!claims && !!userId;
 
-    // Redirect unauthenticated users to login
-    // unless they are visiting a public page.
     if (!isAuthenticated && !isPublicPath) {
         const redirectResponse = NextResponse.redirect(
             new URL("/login", request.url)
@@ -96,7 +95,6 @@ export async function updateSession(request: NextRequest) {
         return redirectResponse;
     }
 
-    // Verify the authenticated user's role.
     if (isAuthenticated && userId) {
         const { data: roleRecord, error: roleError } =
             await supabase
@@ -108,7 +106,6 @@ export async function updateSession(request: NextRequest) {
         const isAdmin =
             !roleError && roleRecord?.role === "admin";
 
-        // Block ordinary users from admin pages.
         if (isAdminPath && !isAdmin) {
             const redirectResponse = NextResponse.redirect(
                 new URL("/", request.url)
@@ -121,8 +118,6 @@ export async function updateSession(request: NextRequest) {
             return redirectResponse;
         }
 
-        // Redirect administrators from the normal dashboard.
-        // Do not redirect them away from /login.
         if (isAdmin && pathname === "/") {
             const redirectResponse = NextResponse.redirect(
                 new URL("/admin", request.url)
