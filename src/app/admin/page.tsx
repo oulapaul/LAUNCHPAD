@@ -1,11 +1,15 @@
 
 import { redirect } from "next/navigation";
+import { connection } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import AdminDashboard from "./AdminDashboard";
 
 export const instant = false;
 
 export default async function AdminPage() {
+    // Prevent request-dependent authentication from running during prerendering.
+    await connection();
+
     const supabase = await createClient();
 
     const {
