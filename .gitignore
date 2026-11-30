@@ -47,3 +47,5 @@ next-env.d.ts
 /# Ignore local backup files
 /scripts/*.backup*
 /src/app/*.backup*
+.vercel
+.env*

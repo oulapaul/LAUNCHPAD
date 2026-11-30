@@ -13,6 +13,7 @@ export async function updateSession(request: NextRequest) {
         "/api/bots/dry-run",
         "/api/automation/run",
         "/api/automation-events",
+"/api/payments/mpesa/callback",
     ];
 
     if (workerApiPaths.includes(pathname)) {
