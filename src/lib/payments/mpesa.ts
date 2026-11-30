@@ -1,6 +1,8 @@
 
 import "server-only";
 
+const LAUNCHPAD_ACCOUNT_REFERENCE = "LAUNCHPAD";
+
 type MpesaConfig = {
   consumerKey: string;
   consumerSecret: string;
@@ -23,6 +25,15 @@ type MpesaStkResponse = {
   ResponseDescription?: string;
   CustomerMessage?: string;
   errorMessage?: string;
+};
+
+export type MpesaStkQueryResponse = {
+  ResponseCode?: string;
+  ResponseDescription?: string;
+  MerchantRequestID?: string;
+  CheckoutRequestID?: string;
+  ResultCode?: string;
+  ResultDesc?: string;
 };
 
 function getMpesaConfig(): MpesaConfig {
@@ -160,7 +171,10 @@ export async function initiateMpesaStkPush(input: {
         PartyB: config.shortcode,
         PhoneNumber: input.phoneNumber,
         CallBackURL: config.callbackUrl,
-        AccountReference: input.accountReference.slice(0, 12),
+
+        // Fixed LAUNCHPAD payment reference.
+        AccountReference: LAUNCHPAD_ACCOUNT_REFERENCE,
+
         TransactionDesc: input.transactionDescription.slice(0, 13),
       }),
     },
@@ -178,14 +192,6 @@ export async function initiateMpesaStkPush(input: {
 
   return result;
 }
-export type MpesaStkQueryResponse = {
-  ResponseCode?: string;
-  ResponseDescription?: string;
-  MerchantRequestID?: string;
-  CheckoutRequestID?: string;
-  ResultCode?: string;
-  ResultDesc?: string;
-};
 
 export async function queryMpesaStkStatus(
   checkoutRequestId: string,
